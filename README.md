@@ -1,8 +1,48 @@
-# CareerTrack
+<p align="center">
+  <img src="docs/assets/careertrack-banner.svg" alt="CareerTrack — Job Application Management Platform" width="100%">
+</p>
+
+<h1 align="center">CareerTrack</h1>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/React-61DAFB?style=flat-square&amp;logo=react&amp;logoColor=20232A" alt="React">
+  <img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/Express.js-FFFFFF?style=flat-square&amp;logo=express&amp;logoColor=000000" alt="Express.js">
+  <img src="https://img.shields.io/badge/MongoDB-47A248?style=flat-square&amp;logo=mongodb&amp;logoColor=white" alt="MongoDB">
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&amp;logo=javascript&amp;logoColor=20232A" alt="JavaScript">
+  <img src="https://img.shields.io/badge/JWT-000000?style=flat-square&amp;logo=jsonwebtokens&amp;logoColor=white" alt="JWT">
+  <img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&amp;logo=vite&amp;logoColor=white" alt="Vite">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Runtime%20Checks-14%20Passed-brightgreen?style=flat-square" alt="14 runtime checks passed">
+  <img src="https://img.shields.io/badge/ESLint-Passed-brightgreen?style=flat-square" alt="ESLint passed">
+  <img src="https://img.shields.io/badge/Build-Passed-brightgreen?style=flat-square" alt="Build passed">
+</p>
 
 CareerTrack is a MERN application for organizing job applications, tracking recruitment progress, and managing interview schedules and deadlines. It provides a per-user workspace with paginated application and schedule views, plus a dashboard summary.
 
-**Project status:** Under development.
+**Project status:** Core Implementation Completed.
+
+<p align="center">
+  <img src="screenshots/frontend_dashboard.png" alt="CareerTrack dashboard application preview" width="100%">
+</p>
+
+## Contents
+
+- [Problem](#problem)
+- [Features](#features)
+- [Technology](#technology)
+- [Architecture](#architecture)
+- [Project structure](#project-structure)
+- [Setup](#setup)
+- [API](#api)
+- [Screenshots](#screenshots)
+- [Security and performance](#security-and-performance)
+- [Development and review](#development-and-review)
+- [Testing](#testing)
+- [Known limitations](#known-limitations)
+- [Future enhancements](#future-enhancements)
 
 ## Problem
 
@@ -28,14 +68,35 @@ Job seekers often track applications, interview details, and due dates across se
 
 ## Architecture
 
-```text
-React SPA
-  └─ Axios requests with a Bearer JWT
-       └─ Express REST API (/api/v1)
-            ├─ authentication and protected routes
-            ├─ request validation and feature controllers
-            └─ Mongoose models
-                 └─ MongoDB Atlas
+```mermaid
+flowchart TD
+    Browser[User / Browser] --> Frontend[React + Vite frontend]
+    Frontend --> Axios[Axios HTTP client]
+    Axios --> API[Express.js REST API]
+
+    API --> AuthRoutes[Authentication routes]
+    AuthRoutes --> Limiter[Rate limiting<br/>registration and login]
+    Limiter --> AuthValidation[Zod input validation]
+    AuthValidation --> AuthModule[Registration and login handlers]
+    AuthRoutes -->|GET /me| JWTMe[JWT authentication middleware]
+    JWTMe --> CurrentUser[Current-user handler]
+    API --> ProtectedRoutes[Protected application and dashboard routes]
+    ProtectedRoutes --> ProtectedJWT[JWT authentication middleware]
+    ProtectedJWT --> RequestValidation[Zod validation<br/>application and schedule inputs]
+
+    RequestValidation --> Applications[Application module]
+    RequestValidation --> Interviews[Interview schedule handlers]
+    RequestValidation --> Deadlines[Deadline schedule handlers]
+    ProtectedJWT --> Dashboard[Dashboard module]
+
+    AuthModule --> Mongoose[Mongoose ODM]
+    CurrentUser --> Mongoose
+    Applications --> Mongoose
+    Interviews --> Mongoose
+    Deadlines --> Mongoose
+    Dashboard --> Mongoose
+    Mongoose --> MongoDB[(MongoDB database)]
+    AuthModule -. JWT returned to browser .-> Browser
 ```
 
 Users own application documents. Deadlines and interviews are embedded in their associated application. Application, schedule, and dashboard queries are scoped to the authenticated user. Dashboard totals are calculated with MongoDB aggregation; schedule previews and paginated lists are bounded.
@@ -141,8 +202,6 @@ All endpoints use the `/api/v1` prefix. Application, schedule, and dashboard end
 Schedule lists default to page 1 and 20 items per page, with a maximum page size of 100. Application lists default to 10 items per page. Schedule status filters are applied before pagination and total counts.
 
 ## Screenshots
-
-![CareerTrack dashboard](screenshots/frontend_dashboard.png)
 
 ![Application tracker](screenshots/frontend_applications.png)
 
